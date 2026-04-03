@@ -1,0 +1,12 @@
+[project]
+name = "multiuser-chat-system"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "langchain>=1.2.14",
+    "langchain-chroma>=1.1.0",
+    "langchain-deepseek>=1.0.1",
+    "langchain-openai>=1.1.12",
+]

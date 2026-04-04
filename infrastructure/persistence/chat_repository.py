@@ -72,3 +72,16 @@ class ChatRepository:
             )
 
         self.save_all(chats)
+
+    def delete(self, chat_id: str) -> None:
+        """Removes a chat from the metadata file."""
+
+        chats = self.get_all()
+        self.save_all([chat for chat in chats if chat["chat_id"] != chat_id])
+
+    def get_by_id(self, chat_id: str) -> dict | None:
+        """Returns metadata for a specific chat, or None if not found."""
+
+        return next(
+            (chat for chat in self.get_all() if chat["chat_id"] == chat_id), None
+        )

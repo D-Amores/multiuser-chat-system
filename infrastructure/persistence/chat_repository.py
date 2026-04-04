@@ -45,3 +45,30 @@ class ChatRepository:
         self.save_all(chats)
 
         return chat_id
+
+    def update(
+        self, chat_id: str, title: str = None, increment_messages: bool = False
+    ) -> None:
+        """Updates metadata for an existing chat, or creates it if it does not exist."""
+        chats = self.get_all()
+
+        for chat in chats:
+            if chat["chat_id"] == chat_id:
+                if title:
+                    chat["title"] = title
+                if increment_messages:
+                    chat["message_count"] = chat.get("message_count", 0) + 1
+                chat["updated_at"] = datetime.now().isoformat()
+                break
+        else:
+            chats.append(
+                {
+                    "chat_id": chat_id,
+                    "title": title or "Untitled chat",
+                    "created_at": datetime.now().isoformat(),
+                    "updated_at": datetime.now().isoformat(),
+                    "message_count": 1 if increment_messages else 0,
+                }
+            )
+
+        self.save_all(chats)

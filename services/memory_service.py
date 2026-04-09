@@ -1,9 +1,12 @@
-# services/memory_service.py
+from langchain_chroma import Chroma
+from langchain_classic.retrievers.multi_query import MultiQueryRetriever
+from langchain_core.output_parsers import PydanticOutputParser, StrOutputParser
+from langchain_core.prompts import ChatPromptTemplate, PromptTemplate
+from langchain_core.runnables import RunnablePassthrough
 from langchain_deepseek import ChatDeepSeek
-from domain.models.memory import ExtractedMemory
+
 from config.settings import LLMConfig, MemoryConfig
-from langchain_core.prompts import PromptTemplate
-from langchain_core.output_parsers import PydanticOutputParser
+from domain.models.memory import ExtractedMemory
 
 
 class MemoryExtractionService:
@@ -30,7 +33,7 @@ class MemoryExtractionService:
         """Builds the extraction prompt template."""
         categories = ", ".join(MemoryConfig.CATEGORIES)
         return PromptTemplate(
-            template="""Analyze the following user message and determine if it contains 
+            template="""Analyze the following user message and determine if it contains
             important information that should be remembered.
 
             Available categories: {categories}
@@ -51,3 +54,34 @@ class MemoryExtractionService:
     def _build_chain(self):
         """Builds the full extraction chain: prompt | llm | parser."""
         return self._build_prompt() | self._llm | self._parser
+
+    def retrieve(self, query: str, vector_store: VectorStore) -> str:
+        """Uses MultiQueryRetriever and LLM to find and synthesize relevant memories."""
+
+        multi_retriever = MultiQueryRetriever.from_llm(
+            retriever=vector_store.store.as_retriever(
+                search_kwargs={"k": MemoryConfig.MAX_VECTOR_RESULTS}
+            ),
+            llm=self._llm,
+        )
+
+        prompt = ChatPromptTemplate.from_template("""
+            You are a memory assistant. Based on the stored memories below,
+            find information relevant to the query.
+            Return only relevant facts, concise and direct.
+            If nothing is relevant, respond with 'No relevant memories found.'
+
+            Memories:
+            {context}
+
+            Query: {query}
+            """)
+
+        chain = (
+            {"context": multi_retriever, "query": RunnablePassthrough()}
+            | prompt
+            | self._llm
+            | StrOutputParser()
+        )
+
+        return chain.invoke(query)

@@ -1,6 +1,10 @@
+import uuid
+from datetime import datetime
+
 from langchain_chroma import Chroma
 from langchain_openai import OpenAIEmbeddings
-from config.settings import LLMConfig, Paths
+
+from config.settings import LLMConfig, MemoryConfig, Paths
 
 
 class VectorStore:
@@ -26,3 +30,24 @@ class VectorStore:
             embedding_function=self._embeddings,
             persist_directory=self.chroma_path,
         )
+
+    def save(self, text: str, metadata: dict | None = None) -> str:
+        """Saves a text with metadata into the vector store and returns its ID."""
+        memory_id = str(uuid.uuid4())
+
+        doc_metadata = metadata or {}
+        doc_metadata.update(
+            {
+                "user_id": self.user_id,
+                "timestamp": datetime.now().isoformat(),
+                "memory_id": memory_id,
+            }
+        )
+
+        self.store.add_texts(texts=[text], ids=[memory_id], metadatas=[doc_metadata])
+
+        return memory_id
+
+    def search(self, query: str, k: int = MemoryConfig.MAX_VECTOR_RESULTS) -> list:
+        """Returns the most similar documents to the query from the vector store."""
+        return self.store.similarity_search(query, k=k)

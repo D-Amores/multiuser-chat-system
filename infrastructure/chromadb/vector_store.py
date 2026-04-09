@@ -51,3 +51,19 @@ class VectorStore:
     def search(self, query: str, k: int = MemoryConfig.MAX_VECTOR_RESULTS) -> list:
         """Returns the most similar documents to the query from the vector store."""
         return self.store.similarity_search(query, k=k)
+
+    def get_all(self) -> list:
+        """Returns all memories stored in the vector store for this user."""
+        results = self.store.get()
+
+        if not results["documents"]:
+            return []
+
+        return [
+            {
+                "id": results["ids"][i],
+                "content": results["documents"][i],
+                "metadata": results["metadatas"][i] if results["metadatas"] else {},
+            }
+            for i in range(len(results["documents"]))
+        ]

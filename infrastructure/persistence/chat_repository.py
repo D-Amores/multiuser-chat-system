@@ -1,6 +1,7 @@
 import json
 import uuid
 from datetime import datetime
+
 from config.settings import Paths
 
 
@@ -47,7 +48,7 @@ class ChatRepository:
         return chat_id
 
     def update(
-        self, chat_id: str, title: str = None, increment_messages: bool = False
+        self, chat_id: str, title: str = "", increment_messages: bool = False
     ) -> None:
         """Updates metadata for an existing chat, or creates it if it does not exist."""
         chats = self.get_all()

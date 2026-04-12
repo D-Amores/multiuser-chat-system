@@ -1,4 +1,3 @@
-# domain/models/memory.py
 from pydantic import BaseModel, Field
 
 

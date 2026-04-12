@@ -1,8 +1,8 @@
-# graph/state.py
-from typing import List, Optional, Dict, Any, Annotated
-from typing_extensions import TypedDict
+from typing import Annotated, Any, Dict, List, Optional
+
 from langchain_core.messages import BaseMessage
 from langgraph.graph.message import add_messages
+from typing_extensions import TypedDict
 
 
 class MemoryState(TypedDict):

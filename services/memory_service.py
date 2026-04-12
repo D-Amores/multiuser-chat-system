@@ -22,7 +22,6 @@ class MemoryExtractionService:
         return ChatDeepSeek(
             model=LLMConfig.CHAT_MODEL,
             temperature=0,
-            api_key=LLMConfig.DEEPSEEK_API_KEY,
         )
 
     def _build_parser(self) -> PydanticOutputParser:

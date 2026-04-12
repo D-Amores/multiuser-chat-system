@@ -19,9 +19,7 @@ class VectorStore:
 
     def _build_embeddings(self) -> OpenAIEmbeddings:
         """Builds the embedding function using config values."""
-        return OpenAIEmbeddings(
-            model=LLMConfig.EMBEDDING_MODEL, api_key=LLMConfig.OPENAI_API_KEY
-        )
+        return OpenAIEmbeddings(model=LLMConfig.EMBEDDING_MODEL)
 
     def _init_store(self) -> Chroma:
         """Initializes the ChromaDB vector store for the user."""
